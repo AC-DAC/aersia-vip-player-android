@@ -51,7 +51,9 @@ The following features were added on top of the original VidyaMusic codebase:
 - Repository URL updated to this fork
 
 **CI:**
+- Pull requests (including Renovate's) and pushes to `main`: `assembleDebug` + `testDebugUnitTest` (`.github/workflows/ci.yml`)
 - GitHub Actions release workflow: debug APK built automatically on `v*` tag push and attached to the corresponding GitHub Release
+- Dependencies: Renovate PRs weekly; minor/patch updates merge themselves once CI passes, majors wait for review
 
 ---
 
