@@ -30,9 +30,11 @@ import androidx.compose.material3.IconButton
 import androidx.compose.material3.IconButtonDefaults
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.Slider
+import androidx.compose.material3.SliderState
 import androidx.compose.material3.Surface
 import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
+import androidx.compose.runtime.LaunchedEffect
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.remember
@@ -187,11 +189,29 @@ fun FullScreenPlayerSeekBar(
         var dragPosition by remember { mutableStateOf<Long?>(null) }
         val displayPosition = dragPosition ?: currentPositionMs
 
+        // Material3 1.5 dropped the value-based Slider overload that takes a custom thumb
+        // and track; the state-based one replaces it. The state follows playback unless
+        // the user is dragging.
+        @OptIn(ExperimentalMaterial3Api::class)
+        val seekState = remember(durationMs) {
+            SliderState(
+                value = if (durationMs > 0) currentPositionMs.toFloat() else 0f,
+                trackRange = 0f..(if (durationMs > 0) durationMs.toFloat() else 1f),
+            )
+        }
+        LaunchedEffect(seekState, currentPositionMs, dragPosition) {
+            if (dragPosition == null) {
+                seekState.value = if (durationMs > 0) currentPositionMs.toFloat() else 0f
+            }
+        }
+
         @OptIn(ExperimentalMaterial3Api::class)
         Slider(
-            value = if (durationMs > 0) displayPosition.toFloat() else 0f,
-            valueRange = 0f..(if (durationMs > 0) durationMs.toFloat() else 1f),
-            onValueChange = { dragPosition = it.toLong() },
+            state = seekState,
+            onValueChange = {
+                seekState.value = it
+                dragPosition = it.toLong()
+            },
             onValueChangeFinished = {
                 dragPosition?.let { onSeek(it) }
                 dragPosition = null
