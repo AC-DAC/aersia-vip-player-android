@@ -32,7 +32,7 @@ The following features were added on top of the original VidyaMusic codebase:
 **Playlist additions:**
 - Source playlist filter — only shows tracks with source audio files, matching web player behaviour
 - WAP playlists — XML (XSPF) roster support added; upstream is JSON-only
-- Omni playlist — concurrent fetch of all six playlists, merged and sorted alphabetically; selected by default on first launch
+- Omni playlist — concurrent fetch of the other five playlists, merged and sorted alphabetically; selected by default on first launch
 
 **Persistence:**
 - Per-playlist position memory — each playlist independently remembers last track and playback position
