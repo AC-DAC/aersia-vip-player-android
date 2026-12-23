@@ -87,17 +87,15 @@ The following features were added on top of the original VidyaMusic codebase:
 
 This app is for internal personal use and is not published on the Google Play Store.
 
-**GitHub Releases (recommended):**
-
-Tagged releases (`v*`) automatically build a debug APK via GitHub Actions and attach it to the corresponding GitHub Release. Download the APK from the Releases page and install directly.
-
-**Sideload via ADB (debug build):**
+**Build and sideload via ADB (debug build):**
 ```bash
 ./gradlew assembleDebug
 adb install app/build/outputs/apk/debug/app-debug.apk
 ```
 
 Enable "Install from unknown sources" on your device if installing manually via file transfer.
+
+**GitHub Releases:** pushing a `v*` tag builds a debug APK via GitHub Actions and attaches it to a GitHub Release. None is published at the moment. Each of these builds is signed with a new debug key, so an APK from one release won't install over another: uninstall the old one first, which clears its saved positions and settings.
 
 ---
 
