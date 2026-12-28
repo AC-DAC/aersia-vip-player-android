@@ -14,7 +14,7 @@ Full parity with the self-hosted web player:
 
 | Playlist | Description |
 |----------|-------------|
-| Omni | All playlists combined, sorted alphabetically |
+| Omni | All playlists combined, sorted alphabetically (includes Source, which the web player's Omni leaves out) |
 | VIP | The big one — curated VGM remixes |
 | Source | VIP with original game tracks |
 | Mellow | Downtempo selections |
