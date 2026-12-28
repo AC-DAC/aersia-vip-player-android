@@ -2,6 +2,7 @@ package com.mateusrodcosta.apps.vidyamusic.data.player
 
 import android.content.ComponentName
 import android.content.Context
+import android.util.Log
 import android.widget.Toast
 import androidx.core.content.ContextCompat
 import androidx.media3.common.C
@@ -55,15 +56,25 @@ class AudioControllerImpl(
     private var currentPlaylist: List<TrackEntity> = emptyList()
     private var pendingShuffleEnabled: Boolean? = null
 
+    // A playlist asked for before the player service answered. It starts as soon as it does.
+    private var pendingStart: (() -> Unit)? = null
+
     init {
         val sessionToken =
             SessionToken(context, ComponentName(context, PlaybackService::class.java))
         controllerFuture = MediaController.Builder(context, sessionToken).buildAsync()
         controllerFuture?.addListener({
-            mediaController = controllerFuture?.get()
+            mediaController = try {
+                controllerFuture?.get()
+            } catch (e: Exception) {
+                Log.e("AudioController", "The player service did not start", e)
+                null
+            }
             mediaController?.addListener(playerListener)
             pendingShuffleEnabled?.let { mediaController?.shuffleModeEnabled = it }
             pendingShuffleEnabled = null
+            pendingStart?.invoke()
+            pendingStart = null
         }, ContextCompat.getMainExecutor(context))
     }
 
@@ -134,6 +145,10 @@ class AudioControllerImpl(
     }
 
     override fun startPlaylist(tracks: List<TrackEntity>, startIndex: Int, startPositionMs: Long) {
+        if (mediaController == null) {
+            pendingStart = { startPlaylist(tracks, startIndex, startPositionMs) }
+            return
+        }
         currentPlaylist = tracks
 
         val mediaItems = tracks.map { trackMapper.mapToMediaItem(it) }
@@ -157,10 +172,12 @@ class AudioControllerImpl(
     }
 
     override fun pause() {
+        pendingStart = null
         mediaController?.pause()
     }
 
     override fun stop() {
+        pendingStart = null
         mediaController?.stop()
     }
 
