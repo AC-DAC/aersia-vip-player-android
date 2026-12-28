@@ -49,6 +49,8 @@ kotlin {
 }
 
 dependencies {
+    testImplementation(libs.junit)
+
     implementation(platform(libs.koin.bom))
     implementation(libs.koin.android)
 
