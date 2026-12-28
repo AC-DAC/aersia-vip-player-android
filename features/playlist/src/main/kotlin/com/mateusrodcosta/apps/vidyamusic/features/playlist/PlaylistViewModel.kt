@@ -50,6 +50,10 @@ class PlaylistViewModel(
 
     private var playingTracks: List<TrackEntity> = emptyList()
 
+    // How many tracks were left off the front of the playlist (the intro). The saved position
+    // counts from the full playlist, because a track tapped in the list plays from that one.
+    private var playingOffset = 0
+
     init {
         debugLog("PlaylistViewModel init")
         fetchInitialData()
@@ -66,7 +70,7 @@ class PlaylistViewModel(
                 val playlistId = _uiState.value.selectedPlaylist?.id ?: return@collect
                 debugLog("trackChange: playlist=$playlistId idx=$idx track=${track.id}")
                 if (idx >= 0) {
-                    preferencesRepository.setLastTrackIndex(playlistId, idx)
+                    preferencesRepository.setLastTrackIndex(playlistId, idx + playingOffset)
                     preferencesRepository.setLastPlaybackPositionMs(playlistId, 0L)
                 }
             }
@@ -80,7 +84,7 @@ class PlaylistViewModel(
                 val playlistId = _uiState.value.selectedPlaylist?.id ?: return
                 val (index, positionMs) = snapshot
                 runBlocking {
-                    preferencesRepository.setLastTrackIndex(playlistId, index)
+                    preferencesRepository.setLastTrackIndex(playlistId, index + playingOffset)
                     preferencesRepository.setLastPlaybackPositionMs(playlistId, positionMs)
                 }
             }
@@ -95,7 +99,7 @@ class PlaylistViewModel(
                     val snapshot = audioController.currentPlaybackSnapshot() ?: continue
                     val playlistId = _uiState.value.selectedPlaylist?.id ?: continue
                     val (index, positionMs) = snapshot
-                    preferencesRepository.setLastTrackIndex(playlistId, index)
+                    preferencesRepository.setLastTrackIndex(playlistId, index + playingOffset)
                     preferencesRepository.setLastPlaybackPositionMs(playlistId, positionMs)
                 }
             }
@@ -133,18 +137,17 @@ class PlaylistViewModel(
                 if (playlist.tracks.isNotEmpty()) {
                     val skipIntro = preferencesRepository.skipPlaylistIntro.first()
 
-                    val tracksToPlay = if (skipIntro && playlist.tracks.size > 1)
-                        playlist.tracks.drop(1)
-                    else
-                        playlist.tracks
+                    val offset = if (skipIntro && playlist.tracks.size > 1) 1 else 0
+                    val tracksToPlay = playlist.tracks.drop(offset)
 
                     val savedIndex = preferencesRepository.getLastTrackIndex(playlist.id)
-                    val startIndex = savedIndex.coerceIn(0, tracksToPlay.lastIndex)
+                    val startIndex = (savedIndex - offset).coerceIn(0, tracksToPlay.lastIndex)
                     val startPositionMs = preferencesRepository.getLastPlaybackPositionMs(playlist.id)
                     val shuffle = preferencesRepository.shuffleEnabled.first()
 
                     audioController.setShuffleEnabled(shuffle)
                     playingTracks = tracksToPlay
+                    playingOffset = offset
                     audioController.startPlaylist(tracksToPlay, startIndex, startPositionMs)
                 }
             }.onFailure { error ->
@@ -172,7 +175,7 @@ class PlaylistViewModel(
             if (currentSnapshot != null && currentPlaylistId != null) {
                 val (index, positionMs) = currentSnapshot
                 debugLog("saving outgoing: playlist=$currentPlaylistId index=$index")
-                preferencesRepository.setLastTrackIndex(currentPlaylistId, index)
+                preferencesRepository.setLastTrackIndex(currentPlaylistId, index + playingOffset)
                 preferencesRepository.setLastPlaybackPositionMs(currentPlaylistId, positionMs)
             }
 
@@ -194,19 +197,18 @@ class PlaylistViewModel(
                 if (playlist.tracks.isNotEmpty()) {
                     val skipIntro = preferencesRepository.skipPlaylistIntro.first()
 
-                    val tracksToPlay = if (skipIntro && playlist.tracks.size > 1)
-                        playlist.tracks.drop(1)
-                    else
-                        playlist.tracks
+                    val offset = if (skipIntro && playlist.tracks.size > 1) 1 else 0
+                    val tracksToPlay = playlist.tracks.drop(offset)
 
                     val savedIndex = preferencesRepository.getLastTrackIndex(playlist.id)
-                    val startIndex = savedIndex.coerceIn(0, tracksToPlay.lastIndex)
+                    val startIndex = (savedIndex - offset).coerceIn(0, tracksToPlay.lastIndex)
 
                     audioController.setShuffleEnabled(currentShuffle)
 
                     debugLog("playlist: ${playlist.id} | savedIndex: $savedIndex | startIndex: $startIndex | shuffle: $currentShuffle")
 
                     playingTracks = tracksToPlay
+                    playingOffset = offset
                     audioController.startPlaylist(tracksToPlay, startIndex, 0L)
                 }
             }.onFailure { error ->
@@ -233,6 +235,7 @@ class PlaylistViewModel(
     fun playTrack(trackIndex: Int) {
         val currentPlaylist = _uiState.value.selectedPlaylist?.tracks ?: return
         playingTracks = currentPlaylist
+        playingOffset = 0
         audioController.startPlaylist(currentPlaylist, trackIndex, 0L)
     }
 
