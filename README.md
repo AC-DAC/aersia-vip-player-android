@@ -43,6 +43,7 @@ The following features were added on top of the original VidyaMusic codebase:
 **Settings:**
 - Shuffle on/off toggle in Settings → Playback (removed from the player screen)
 - Skip playlist intro toggle
+- Carries on past a track the server doesn't have: Source tracks fall back to their normal version, others are skipped, and it stops with a message after three in a row
 - Bluetooth auto-launch — posts a notification when a Bluetooth device connects; tap the notification to open the app with the player expanded and resume playback. Requires BLUETOOTH_CONNECT permission (Android 12+); toggling on will prompt for permission — denied permission reverts the toggle to off and shows a snackbar explanation
 
 **Branding:**
