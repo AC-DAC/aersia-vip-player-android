@@ -35,16 +35,16 @@ The following features were added on top of the original VidyaMusic codebase:
 - Omni playlist — concurrent fetch of the other five playlists, merged and sorted alphabetically; selected by default on first launch
 
 **Persistence:**
-- Per-playlist position memory — each playlist independently remembers last track and playback position
+- Per-playlist position memory — each playlist independently remembers its last track, and an app restart carries on from the same point in it. Switching playlists starts that track from the beginning, as the web player does; in shuffle mode a random track starts instead
 - Position and track index are saved atomically (read together directly from the media controller) to prevent mismatches when a track transitions at the moment the app backgrounds
 - Shuffle state persists across sessions and playlist switches
 - All state restored on app restart
 
 **Settings:**
-- Shuffle on/off toggle in Settings → Playback (removed from the player screen)
+- Shuffle on/off toggle in Settings → Playback (removed from the player screen); a tapped track still plays first
 - Skip playlist intro toggle
 - Carries on past a track the server doesn't have: Source tracks fall back to their normal version, others are skipped, and it stops with a message after three in a row
-- Bluetooth auto-launch — posts a notification when a Bluetooth device connects; tap the notification to open the app with the player expanded and resume playback. Requires BLUETOOTH_CONNECT permission (Android 12+); toggling on will prompt for permission — denied permission reverts the toggle to off and shows a snackbar explanation
+- Bluetooth auto-launch — posts a notification when a Bluetooth device connects while the phone is unlocked; tap the notification to open the app with the player expanded and resume playback. Requires BLUETOOTH_CONNECT permission (Android 12+); toggling on will prompt for permission — denied permission reverts the toggle to off and shows a snackbar explanation
 
 **Branding:**
 - App renamed to "Aersia VIPVGM Player — Android" throughout

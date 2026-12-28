@@ -11,7 +11,8 @@ interface AudioController {
     val bufferedPositionMs: StateFlow<Long>
     val shuffleEnabled: StateFlow<Boolean>
 
-    fun startPlaylist(tracks: List<TrackEntity>, startIndex: Int = 0, startPositionMs: Long = 0L)
+    /** Without a [startIndex] the player picks the track: a random one in shuffle mode. */
+    fun startPlaylist(tracks: List<TrackEntity>, startIndex: Int? = 0, startPositionMs: Long = 0L)
     fun setShuffleEnabled(enabled: Boolean)
 
     fun currentPlaybackSnapshot(): Pair<Int, Long>?

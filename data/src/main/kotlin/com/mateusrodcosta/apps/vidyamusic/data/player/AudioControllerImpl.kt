@@ -144,7 +144,7 @@ class AudioControllerImpl(
         progressJob = null
     }
 
-    override fun startPlaylist(tracks: List<TrackEntity>, startIndex: Int, startPositionMs: Long) {
+    override fun startPlaylist(tracks: List<TrackEntity>, startIndex: Int?, startPositionMs: Long) {
         if (mediaController == null) {
             pendingStart = { startPlaylist(tracks, startIndex, startPositionMs) }
             return
@@ -155,8 +155,8 @@ class AudioControllerImpl(
 
         mediaController?.apply {
             val shuffle = _shuffleEnabled.value
-            val effectiveIndex = if (shuffle) C.INDEX_UNSET else startIndex
-            val effectivePosition = if (shuffle) C.TIME_UNSET else startPositionMs
+            val effectiveIndex = startIndex ?: C.INDEX_UNSET
+            val effectivePosition = if (startIndex == null) C.TIME_UNSET else startPositionMs
             shuffleModeEnabled = shuffle
             setMediaItems(mediaItems, effectiveIndex, effectivePosition)
             prepare()

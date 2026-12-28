@@ -1,6 +1,7 @@
 package com.mateusrodcosta.apps.vidyamusic
 
 import android.animation.ObjectAnimator
+import android.content.Intent
 import android.graphics.Color
 import android.os.Bundle
 import android.view.View
@@ -45,9 +46,19 @@ import org.koin.compose.viewmodel.koinViewModel
 class MainActivity : ComponentActivity() {
     private val settingsViewModel: SettingsViewModel by viewModel()
 
+    // Asked for by the Bluetooth notification, until the player has been expanded
+    private var expandPlayer by mutableStateOf(false)
+
+    // The app was already open: without this the notification only brought it to the front
+    override fun onNewIntent(intent: Intent) {
+        super.onNewIntent(intent)
+        if (intent.getBooleanExtra("expand_player", false)) expandPlayer = true
+    }
+
     override fun onCreate(savedInstanceState: Bundle?) {
         val splashScreen = installSplashScreen()
         super.onCreate(savedInstanceState)
+        if (savedInstanceState == null) expandPlayer = intent.getBooleanExtra("expand_player", false)
         enableEdgeToEdge()
 
         splashScreen.setKeepOnScreenCondition {
@@ -106,8 +117,11 @@ class MainActivity : ComponentActivity() {
 
                     val isFromAppInfo =
                         intent.action == android.content.Intent.ACTION_APPLICATION_PREFERENCES
-                    val expandPlayer = intent.getBooleanExtra("expand_player", false)
                     var showSettings by rememberSaveable { mutableStateOf(isFromAppInfo) }
+
+                    LaunchedEffect(expandPlayer) {
+                        if (expandPlayer) showSettings = false
+                    }
 
                     Box(modifier = Modifier.fillMaxSize()) {
 
@@ -161,6 +175,7 @@ class MainActivity : ComponentActivity() {
                                 viewModel = viewModel,
                                 onSettingsClick = { showSettings = true },
                                 expandPlayer = expandPlayer,
+                                onPlayerExpanded = { expandPlayer = false },
                             )
                         }
 
