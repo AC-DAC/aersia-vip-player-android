@@ -72,7 +72,8 @@ class PlaylistRepositoryImpl(private val client: HttpClient) : PlaylistRepositor
                     comp = dto.comp,
                     arr = if (!shouldUseSource) dto.arr else null,
                     file = file,
-                    url = finalUrl
+                    url = finalUrl,
+                    fallbackUrl = if (shouldUseSource) "$safeBaseUrl/${dto.file}.${playlistDto.ext}" else null
                 )
             }
 

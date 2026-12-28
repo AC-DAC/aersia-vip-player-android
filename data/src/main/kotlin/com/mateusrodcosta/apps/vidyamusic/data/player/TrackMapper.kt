@@ -1,6 +1,7 @@
 package com.mateusrodcosta.apps.vidyamusic.data.player
 
 import androidx.core.net.toUri
+import androidx.core.os.bundleOf
 import androidx.media3.common.MediaItem
 import androidx.media3.common.MediaMetadata
 import com.mateusrodcosta.apps.vidyamusic.domain.entity.TrackEntity
@@ -20,8 +21,13 @@ class TrackMapper(
                     .setArtist(track.game)
                     .setComposer(track.comp)
                     .setArtworkUri(artworkUri)
+                    .setExtras(track.fallbackUrl?.let { bundleOf(EXTRA_FALLBACK_URL to it) })
                     .build()
             )
             .build()
+    }
+
+    companion object {
+        const val EXTRA_FALLBACK_URL = "fallback_url"
     }
 }

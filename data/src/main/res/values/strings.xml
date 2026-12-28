@@ -1,4 +1,6 @@
 <?xml version="1.0" encoding="utf-8"?>
 <resources>
     <string name="audio_controller_lost_connection">Lost connection. The music has been interrupted.</string>
+    <string name="playback_track_skipped">Track not available. Skipped.</string>
+    <string name="playback_stopped_unavailable">Several tracks in a row are not available. The music has stopped.</string>
 </resources>

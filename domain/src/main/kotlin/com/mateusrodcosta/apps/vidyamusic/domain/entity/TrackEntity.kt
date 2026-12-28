@@ -8,4 +8,6 @@ data class TrackEntity(
     val arr: String? = null,
     val file: String,
     val url: String,
+    /** Played instead when [url] can't be (the normal version of a Source track). */
+    val fallbackUrl: String? = null,
 )

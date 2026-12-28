@@ -138,15 +138,11 @@ fun MiniPlayerProgressBar(
             .height(32.dp)
             .padding(horizontal = 12.dp)
             .pointerInput(durationMs) {
+                // onTap, not onPress: a press also starts a swipe on the player or a drag on the bar
                 detectTapGestures(
-                    onPress = { offset ->
+                    onTap = { offset ->
                         val percent = (offset.x / size.width).coerceIn(0f, 1f)
-                        dragProgress = percent
-
-                        tryAwaitRelease()
-
                         onSeek((percent * durationMs).toLong())
-                        dragProgress = null
                     }
                 )
             }

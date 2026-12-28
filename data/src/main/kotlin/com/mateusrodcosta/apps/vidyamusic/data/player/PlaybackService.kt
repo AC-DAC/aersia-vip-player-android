@@ -2,6 +2,7 @@ package com.mateusrodcosta.apps.vidyamusic.data.player
 
 import android.app.PendingIntent
 import android.content.Intent
+import android.widget.Toast
 import androidx.media3.common.AudioAttributes
 import androidx.media3.common.C
 import androidx.media3.common.Player
@@ -35,6 +36,9 @@ class PlaybackService : MediaLibraryService() {
                 playWhenReady = true
                 repeatMode = Player.REPEAT_MODE_ALL
             }
+        player.addListener(UnplayableTrackHandler(player) {
+            Toast.makeText(applicationContext, it, Toast.LENGTH_LONG).show()
+        })
 
         val intent = packageManager.getLaunchIntentForPackage(packageName)?.apply {
             flags = Intent.FLAG_ACTIVITY_SINGLE_TOP or Intent.FLAG_ACTIVITY_CLEAR_TOP

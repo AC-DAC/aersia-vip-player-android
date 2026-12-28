@@ -54,6 +54,10 @@ class PlaylistViewModel(
     // counts from the full playlist, because a track tapped in the list plays from that one.
     private var playingOffset = 0
 
+    // The playlist those tracks belong to. Not the selected one: that changes as soon as a new
+    // playlist has loaded, while the old one is still playing.
+    private var playingPlaylistId: String? = null
+
     init {
         debugLog("PlaylistViewModel init")
         fetchInitialData()
@@ -67,7 +71,7 @@ class PlaylistViewModel(
             audioController.currentTrack.collect { track ->
                 if (track == null) return@collect
                 val idx = playingTracks.indexOf(track)
-                val playlistId = _uiState.value.selectedPlaylist?.id ?: return@collect
+                val playlistId = playingPlaylistId ?: return@collect
                 debugLog("trackChange: playlist=$playlistId idx=$idx track=${track.id}")
                 if (idx >= 0) {
                     preferencesRepository.setLastTrackIndex(playlistId, idx + playingOffset)
@@ -81,7 +85,7 @@ class PlaylistViewModel(
         ProcessLifecycleOwner.get().lifecycle.addObserver(object : DefaultLifecycleObserver {
             override fun onStop(owner: LifecycleOwner) {
                 val snapshot = audioController.currentPlaybackSnapshot() ?: return
-                val playlistId = _uiState.value.selectedPlaylist?.id ?: return
+                val playlistId = playingPlaylistId ?: return
                 val (index, positionMs) = snapshot
                 runBlocking {
                     preferencesRepository.setLastTrackIndex(playlistId, index + playingOffset)
@@ -97,7 +101,7 @@ class PlaylistViewModel(
                 delay(5_000L)
                 if (playerState.value == PlayerState.PLAYING) {
                     val snapshot = audioController.currentPlaybackSnapshot() ?: continue
-                    val playlistId = _uiState.value.selectedPlaylist?.id ?: continue
+                    val playlistId = playingPlaylistId ?: continue
                     val (index, positionMs) = snapshot
                     preferencesRepository.setLastTrackIndex(playlistId, index + playingOffset)
                     preferencesRepository.setLastPlaybackPositionMs(playlistId, positionMs)
@@ -146,9 +150,7 @@ class PlaylistViewModel(
                     val shuffle = preferencesRepository.shuffleEnabled.first()
 
                     audioController.setShuffleEnabled(shuffle)
-                    playingTracks = tracksToPlay
-                    playingOffset = offset
-                    audioController.startPlaylist(tracksToPlay, startIndex, startPositionMs)
+                    startPlaying(playlist.id, tracksToPlay, offset, startIndex, startPositionMs)
                 }
             }.onFailure { error ->
                 _uiState.update {
@@ -170,7 +172,7 @@ class PlaylistViewModel(
         val currentShuffle = audioController.shuffleEnabled.value
         viewModelScope.launch {
             val currentSnapshot = audioController.currentPlaybackSnapshot()
-            val currentPlaylistId = _uiState.value.selectedPlaylist?.id
+            val currentPlaylistId = playingPlaylistId
             debugLog("outgoing: playlist=$currentPlaylistId snapshot=$currentSnapshot")
             if (currentSnapshot != null && currentPlaylistId != null) {
                 val (index, positionMs) = currentSnapshot
@@ -207,9 +209,7 @@ class PlaylistViewModel(
 
                     debugLog("playlist: ${playlist.id} | savedIndex: $savedIndex | startIndex: $startIndex | shuffle: $currentShuffle")
 
-                    playingTracks = tracksToPlay
-                    playingOffset = offset
-                    audioController.startPlaylist(tracksToPlay, startIndex, 0L)
+                    startPlaying(playlist.id, tracksToPlay, offset, startIndex, 0L)
                 }
             }.onFailure { error ->
                 _uiState.update {
@@ -233,10 +233,16 @@ class PlaylistViewModel(
     }
 
     fun playTrack(trackIndex: Int) {
-        val currentPlaylist = _uiState.value.selectedPlaylist?.tracks ?: return
-        playingTracks = currentPlaylist
-        playingOffset = 0
-        audioController.startPlaylist(currentPlaylist, trackIndex, 0L)
+        val currentPlaylist = _uiState.value.selectedPlaylist ?: return
+        startPlaying(currentPlaylist.id, currentPlaylist.tracks, 0, trackIndex, 0L)
+    }
+
+    // Together and without suspending, so a position is never saved under the wrong playlist.
+    private fun startPlaying(playlistId: String, tracks: List<TrackEntity>, offset: Int, startIndex: Int, startPositionMs: Long) {
+        playingPlaylistId = playlistId
+        playingTracks = tracks
+        playingOffset = offset
+        audioController.startPlaylist(tracks, startIndex, startPositionMs)
     }
 
     fun togglePlayPause() {
