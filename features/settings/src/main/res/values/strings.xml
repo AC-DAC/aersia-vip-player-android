@@ -13,7 +13,7 @@
     <string name="settings_playback_shuffle_title">Shuffle</string>
     <string name="settings_playback_shuffle_subtitle">Play tracks in random order</string>
     <string name="settings_playback_bluetooth_autolaunch_title">Bluetooth Auto-Launch</string>
-    <string name="settings_playback_bluetooth_autolaunch_subtitle">Start playback when a Bluetooth device connects</string>
+    <string name="settings_playback_bluetooth_autolaunch_subtitle">Show a notification to start playing when a Bluetooth device connects while the phone is unlocked</string>
     <string name="settings_playback_bluetooth_permission_denied">Bluetooth permission is required for auto-launch</string>
     <string name="description_icon_bluetooth_autolaunch">Bluetooth Auto-Launch</string>
     <string name="description_icon_shuffle">Shuffle</string>

@@ -150,7 +150,7 @@ class PlaylistViewModel(
                     val shuffle = preferencesRepository.shuffleEnabled.first()
 
                     audioController.setShuffleEnabled(shuffle)
-                    startPlaying(playlist.id, tracksToPlay, offset, startIndex, startPositionMs)
+                    startPlaying(playlist.id, tracksToPlay, offset, startIndex.takeUnless { shuffle }, startPositionMs)
                 }
             }.onFailure { error ->
                 _uiState.update {
@@ -209,7 +209,7 @@ class PlaylistViewModel(
 
                     debugLog("playlist: ${playlist.id} | savedIndex: $savedIndex | startIndex: $startIndex | shuffle: $currentShuffle")
 
-                    startPlaying(playlist.id, tracksToPlay, offset, startIndex, 0L)
+                    startPlaying(playlist.id, tracksToPlay, offset, startIndex.takeUnless { currentShuffle }, 0L)
                 }
             }.onFailure { error ->
                 _uiState.update {
@@ -234,11 +234,12 @@ class PlaylistViewModel(
 
     fun playTrack(trackIndex: Int) {
         val currentPlaylist = _uiState.value.selectedPlaylist ?: return
+        // In shuffle mode too: the tapped track plays first, then random ones
         startPlaying(currentPlaylist.id, currentPlaylist.tracks, 0, trackIndex, 0L)
     }
 
     // Together and without suspending, so a position is never saved under the wrong playlist.
-    private fun startPlaying(playlistId: String, tracks: List<TrackEntity>, offset: Int, startIndex: Int, startPositionMs: Long) {
+    private fun startPlaying(playlistId: String, tracks: List<TrackEntity>, offset: Int, startIndex: Int?, startPositionMs: Long) {
         playingPlaylistId = playlistId
         playingTracks = tracks
         playingOffset = offset
@@ -251,6 +252,10 @@ class PlaylistViewModel(
         } else {
             audioController.play()
         }
+    }
+
+    fun resume() {
+        audioController.play()
     }
 
     fun skipToNext() {

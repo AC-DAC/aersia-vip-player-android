@@ -77,6 +77,7 @@ fun PlaylistScreen(
     viewModel: PlaylistViewModel,
     onSettingsClick: () -> Unit,
     expandPlayer: Boolean = false,
+    onPlayerExpanded: () -> Unit = {},
 ) {
     val coroutineScope = rememberCoroutineScope()
     val localContext = LocalContext.current
@@ -400,7 +401,9 @@ fun PlaylistScreen(
 
     LaunchedEffect(expandPlayer) {
         if (expandPlayer) {
+            viewModel.resume()
             bottomSheetScaffoldState.bottomSheetState.expand()
+            onPlayerExpanded()
         }
     }
 
