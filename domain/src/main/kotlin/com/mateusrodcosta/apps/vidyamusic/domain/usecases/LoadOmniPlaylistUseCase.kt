@@ -4,6 +4,7 @@ import com.mateusrodcosta.apps.vidyamusic.domain.entity.PlaylistConfigEntity
 import com.mateusrodcosta.apps.vidyamusic.domain.entity.PlaylistEntity
 import com.mateusrodcosta.apps.vidyamusic.domain.repository.ConfigRepository
 import com.mateusrodcosta.apps.vidyamusic.domain.repository.PlaylistRepository
+import kotlinx.coroutines.CancellationException
 import kotlinx.coroutines.async
 import kotlinx.coroutines.awaitAll
 import kotlinx.coroutines.coroutineScope
@@ -33,6 +34,10 @@ class LoadOmniPlaylistUseCase(
                 }
 
                 val results = deferreds.awaitAll()
+                // One source missing is fine; none at all is a failure, not an empty playlist.
+                if (results.none { it.isSuccess }) {
+                    return@coroutineScope Result.failure(results.first().exceptionOrNull()!!)
+                }
 
                 val collator = Collator.getInstance(Locale.getDefault()).apply {
                     strength = Collator.PRIMARY
@@ -54,6 +59,8 @@ class LoadOmniPlaylistUseCase(
                     )
                 )
             }
+        } catch (e: CancellationException) {
+            throw e
         } catch (e: Exception) {
             Result.failure(e)
         }

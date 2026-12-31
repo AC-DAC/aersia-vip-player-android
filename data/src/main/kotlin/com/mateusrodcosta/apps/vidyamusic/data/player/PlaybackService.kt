@@ -7,6 +7,7 @@ import androidx.media3.common.AudioAttributes
 import androidx.media3.common.C
 import androidx.media3.common.Player
 import androidx.media3.common.MediaItem
+import androidx.media3.common.MediaMetadata
 import androidx.media3.common.util.UnstableApi
 import androidx.media3.exoplayer.ExoPlayer
 import androidx.media3.session.LibraryResult
@@ -16,9 +17,20 @@ import androidx.media3.session.MediaSession
 import com.google.common.collect.ImmutableList
 import com.google.common.util.concurrent.Futures
 import com.google.common.util.concurrent.ListenableFuture
+import com.google.common.util.concurrent.SettableFuture
+import com.mateusrodcosta.apps.vidyamusic.domain.usecases.PreparePlaybackUseCase
+import kotlinx.coroutines.CoroutineScope
+import kotlinx.coroutines.Dispatchers
+import kotlinx.coroutines.SupervisorJob
+import kotlinx.coroutines.cancel
+import kotlinx.coroutines.launch
+import org.koin.android.ext.android.inject
 
 class PlaybackService : MediaLibraryService() {
     private var mediaSession: MediaLibrarySession? = null
+    private val preparePlayback: PreparePlaybackUseCase by inject()
+    private val trackMapper: TrackMapper by inject()
+    private val scope = CoroutineScope(Dispatchers.Main + SupervisorJob())
 
     override fun onCreate() {
         super.onCreate()
@@ -60,7 +72,18 @@ class PlaybackService : MediaLibraryService() {
                 controller: MediaSession.ControllerInfo,
                 isForPlayback: Boolean
             ): ListenableFuture<MediaSession.MediaItemsWithStartPosition> {
-                return Futures.immediateFailedFuture(UnsupportedOperationException())
+                // Play on a headset after the app was closed: carry on with the playlist played last.
+                val answer = SettableFuture.create<MediaSession.MediaItemsWithStartPosition>()
+                scope.launch {
+                    preparePlayback().mapCatching { plan ->
+                        require(plan.tracks.isNotEmpty()) { "The playlist is empty" }
+                        mediaSession.player.shuffleModeEnabled = plan.shuffle
+                        MediaSession.MediaItemsWithStartPosition(
+                            plan.tracks.map(trackMapper::mapToMediaItem), plan.startIndex, plan.startPositionMs
+                        )
+                    }.onSuccess(answer::set).onFailure(answer::setException)
+                }
+                return answer
             }
 
             override fun onGetLibraryRoot(
@@ -70,6 +93,11 @@ class PlaybackService : MediaLibraryService() {
             ): ListenableFuture<LibraryResult<MediaItem>> {
                 val root = MediaItem.Builder()
                     .setMediaId("root")
+                    // Required: without it this throws, and Android's own media controls ask for the root
+                    // (after a restart, for one), which crashed the app.
+                    .setMediaMetadata(
+                        MediaMetadata.Builder().setIsBrowsable(true).setIsPlayable(false).build()
+                    )
                     .build()
                 return Futures.immediateFuture(LibraryResult.ofItem(root, params))
             }
@@ -98,6 +126,7 @@ class PlaybackService : MediaLibraryService() {
     }
 
     override fun onDestroy() {
+        scope.cancel()
         mediaSession?.player?.release()
         mediaSession?.release()
         mediaSession = null

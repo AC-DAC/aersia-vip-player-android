@@ -19,6 +19,7 @@
     <string name="description_image_cover_art">Cover art</string>
 
     <string name="description_icon_play">Play</string>
+    <string name="description_open_player">Open the player</string>
     <string name="description_icon_pause">Pause</string>
     <string name="description_icon_skip_previous">Previous</string>
     <string name="description_icon_skip_next">Next</string>

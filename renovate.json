@@ -5,7 +5,7 @@
   ],
   "packageRules": [
     {
-      "description": "Kotlin: the Android/Compose/serialization plugins and the JVM plugin share one version, so they move together in one PR. Kotlin 2.4 needs an AGP release that supports it (AGP 9.5.3 pins Kotlin 2.3's annotations).",
+      "description": "Kotlin: the Android/Compose/serialization plugins and the JVM plugin share one version, so they move together in one PR.",
       "matchPackageNames": [
         "/^org\\.jetbrains\\.kotlin(\\.|:|$)/"
       ],

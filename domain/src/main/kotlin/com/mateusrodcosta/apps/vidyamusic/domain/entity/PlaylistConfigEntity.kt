@@ -14,4 +14,6 @@ data class PlaylistConfigEntity(
     val constituentIds: List<String> = emptyList(),
     val isSource: Boolean = false,
     val sourcePath: String? = null,
+    /** Whether the first track is an introduction, which "Skip playlist introductions" leaves out. */
+    val hasIntro: Boolean = false,
 )

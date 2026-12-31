@@ -49,6 +49,7 @@ import androidx.compose.runtime.remember
 import androidx.compose.runtime.rememberCoroutineScope
 import androidx.compose.runtime.setValue
 import android.widget.Toast
+import androidx.activity.compose.BackHandler
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.graphics.Color
@@ -87,6 +88,7 @@ fun PlaylistScreen(
 
     val currentTrack by viewModel.currentTrack.collectAsState()
     val playerState by viewModel.playerState.collectAsState()
+    val playRequested by viewModel.playRequested.collectAsState()
     val currentPositionMs by viewModel.currentPositionMs.collectAsState()
     val bufferedPositionMs by viewModel.bufferedPositionMs.collectAsState()
     val durationMs by viewModel.durationMs.collectAsState()
@@ -162,6 +164,10 @@ fun PlaylistScreen(
         labels
     }
 
+    BackHandler(enabled = bottomSheetScaffoldState.bottomSheetState.targetValue == SheetValue.Expanded) {
+        coroutineScope.launch { bottomSheetScaffoldState.bottomSheetState.partialExpand() }
+    }
+
     BottomSheetScaffold(
         sheetContent = {
             val isExpanded =
@@ -182,7 +188,7 @@ fun PlaylistScreen(
                             FullScreenPlayer(
                                 track = currentTrack!!,
                                 playlistName = state.selectedPlaylist?.name ?: "Unknown",
-                                state = playerState,
+                                isPlaying = playRequested,
                                 currentPositionMs = currentPositionMs,
                                 bufferedPositionMs = bufferedPositionMs,
                                 durationMs = durationMs,
@@ -206,13 +212,18 @@ fun PlaylistScreen(
                         ) {
                             MiniPlayer(
                                 track = currentTrack!!,
-                                isPlaying = playerState == PlayerState.PLAYING,
+                                isPlaying = playRequested,
                                 currentPositionMs = currentPositionMs,
                                 bufferedPositionMs = bufferedPositionMs,
                                 durationMs = durationMs,
                                 onPlayPauseClick = { viewModel.togglePlayPause() },
                                 onNextClick = { viewModel.skipToNext() },
-                                onSeek = { position -> viewModel.seekTo(position) }
+                                onSeek = { position -> viewModel.seekTo(position) },
+                                onExpandClick = {
+                                    coroutineScope.launch {
+                                        bottomSheetScaffoldState.bottomSheetState.expand()
+                                    }
+                                }
                             )
                         }
                     }

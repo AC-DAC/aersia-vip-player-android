@@ -17,7 +17,6 @@ import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.unit.dp
 import com.mateusrodcosta.apps.vidyamusic.domain.entity.TrackEntity
-import com.mateusrodcosta.apps.vidyamusic.domain.player.PlayerState
 import com.mateusrodcosta.apps.vidyamusic.features.shared.components.utils.shouldShowLandscape
 
 @OptIn(ExperimentalMaterial3WindowSizeClassApi::class)
@@ -25,7 +24,7 @@ import com.mateusrodcosta.apps.vidyamusic.features.shared.components.utils.shoul
 fun FullScreenPlayer(
     track: TrackEntity,
     playlistName: String,
-    state: PlayerState,
+    isPlaying: Boolean,
     currentPositionMs: Long,
     bufferedPositionMs: Long,
     durationMs: Long,
@@ -38,8 +37,6 @@ fun FullScreenPlayer(
 ) {
     val windowSizeClass = calculateWindowSizeClass(activity = LocalActivity.current!!)
     val useLandscapeLayout = shouldShowLandscape(windowSizeClass)
-
-    val isPlaying = state == PlayerState.PLAYING
 
     Column(
         modifier = modifier

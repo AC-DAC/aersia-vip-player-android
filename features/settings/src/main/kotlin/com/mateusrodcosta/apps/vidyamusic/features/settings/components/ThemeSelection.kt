@@ -1,7 +1,8 @@
 package com.mateusrodcosta.apps.vidyamusic.features.settings.components
 
 import androidx.compose.foundation.background
-import androidx.compose.foundation.clickable
+import androidx.compose.foundation.selection.selectable
+import androidx.compose.ui.semantics.Role
 import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.lazy.LazyColumn
@@ -91,6 +92,6 @@ private fun ThemeOption(
                 if (isCurrent) MaterialTheme.colorScheme.primaryContainer
                 else Color.Transparent
             )
-            .clickable(onClick = onClick)
+            .selectable(selected = isCurrent, role = Role.RadioButton, onClick = onClick)
     )
 }

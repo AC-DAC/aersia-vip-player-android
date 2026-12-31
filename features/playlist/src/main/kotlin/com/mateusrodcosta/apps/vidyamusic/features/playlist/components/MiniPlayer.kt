@@ -5,6 +5,7 @@ import androidx.compose.animation.core.snap
 import androidx.compose.animation.core.spring
 import androidx.compose.foundation.background
 import androidx.compose.foundation.basicMarquee
+import androidx.compose.foundation.clickable
 import androidx.compose.foundation.gestures.detectHorizontalDragGestures
 import androidx.compose.foundation.gestures.detectTapGestures
 import androidx.compose.foundation.layout.Arrangement
@@ -49,6 +50,7 @@ fun MiniPlayer(
     onPlayPauseClick: () -> Unit,
     onNextClick: () -> Unit,
     onSeek: (Long) -> Unit,
+    onExpandClick: () -> Unit,
     modifier: Modifier = Modifier
 ) {
     Box(modifier = modifier.fillMaxWidth()) {
@@ -60,7 +62,13 @@ fun MiniPlayer(
                 .padding(start = 16.dp, end = 24.dp, top = 8.dp, bottom = 8.dp)
         ) {
             Column(
-                modifier = Modifier.weight(1f),
+                modifier = Modifier
+                    .weight(1f)
+                    .fillMaxHeight()
+                    .clickable(
+                        onClickLabel = stringResource(RPlaylist.string.description_open_player),
+                        onClick = onExpandClick
+                    ),
                 verticalArrangement = Arrangement.Center
             ) {
                 Text(
@@ -135,7 +143,8 @@ fun MiniPlayerProgressBar(
     Box(
         modifier = modifier
             .fillMaxWidth()
-            .height(32.dp)
+            // Only the padding above the row: any taller and it covers the top of Play and Next.
+            .height(16.dp)
             .padding(horizontal = 12.dp)
             .pointerInput(durationMs) {
                 // onTap, not onPress: a press also starts a swipe on the player or a drag on the bar

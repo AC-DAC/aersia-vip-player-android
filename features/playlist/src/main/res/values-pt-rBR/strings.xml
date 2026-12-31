@@ -19,6 +19,7 @@
     <string name="description_image_cover_art">Capa do álbum</string>
 
     <string name="description_icon_play">Reproduzir</string>
+    <string name="description_open_player">Abrir o player</string>
     <string name="description_icon_pause">Pausar</string>
     <string name="description_icon_skip_previous">Anterior</string>
     <string name="description_icon_skip_next">Próximo</string>
