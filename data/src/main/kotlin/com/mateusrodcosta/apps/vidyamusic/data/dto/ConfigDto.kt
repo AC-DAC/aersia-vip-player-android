@@ -22,6 +22,7 @@ data class PlaylistConfigDto(
     val type: String = "playlist",
     val constituents: List<String> = emptyList(),
     @SerialName("is_source") val isSource: Boolean = false,
+    @SerialName("has_intro") val hasIntro: Boolean = false,
     val extras: ExtrasDto? = null,
 )
 

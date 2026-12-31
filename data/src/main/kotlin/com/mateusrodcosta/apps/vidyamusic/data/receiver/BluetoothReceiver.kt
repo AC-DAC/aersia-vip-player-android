@@ -63,9 +63,11 @@ class BluetoothReceiver : BroadcastReceiver(), KoinComponent {
                         )
                         notificationManager.createNotificationChannel(channel)
 
+                        // Not 0: that is the media notification's (PlaybackService), and Android keeps one intent
+                        // per number, so tapping that one would start the music as well.
                         val contentIntent = PendingIntent.getActivity(
                             context,
-                            0,
+                            1,
                             launchIntent,
                             PendingIntent.FLAG_IMMUTABLE or PendingIntent.FLAG_UPDATE_CURRENT
                         )

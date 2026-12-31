@@ -43,6 +43,9 @@ class AudioControllerImpl(
     private val _shuffleEnabled = MutableStateFlow(false)
     override val shuffleEnabled: StateFlow<Boolean> = _shuffleEnabled.asStateFlow()
 
+    private val _playRequested = MutableStateFlow(false)
+    override val playRequested: StateFlow<Boolean> = _playRequested.asStateFlow()
+
     private val _bufferedPositionMs = MutableStateFlow(0L)
     override val bufferedPositionMs: StateFlow<Long> = _bufferedPositionMs.asStateFlow()
 
@@ -81,6 +84,7 @@ class AudioControllerImpl(
     private val playerListener = object : Player.Listener {
         override fun onPlaybackStateChanged(playbackState: Int) = updateState()
         override fun onIsPlayingChanged(isPlaying: Boolean) = updateState()
+        override fun onPlayWhenReadyChanged(playWhenReady: Boolean, reason: Int) = updateState()
         override fun onShuffleModeEnabledChanged(shuffleModeEnabled: Boolean) {
             _shuffleEnabled.value = shuffleModeEnabled
         }
@@ -115,6 +119,9 @@ class AudioControllerImpl(
             player.playbackState == Player.STATE_IDLE -> PlayerState.IDLE
             else -> PlayerState.ERROR
         }
+
+        _playRequested.value = player.playWhenReady &&
+            (player.playbackState == Player.STATE_BUFFERING || player.playbackState == Player.STATE_READY)
 
         _durationMs.value = player.duration.coerceAtLeast(0L)
         _bufferedPositionMs.value = player.bufferedPosition.coerceAtLeast(0L)
@@ -162,6 +169,21 @@ class AudioControllerImpl(
             prepare()
             play()
         }
+    }
+
+    override fun adopt(tracks: List<TrackEntity>): Boolean {
+        val player = mediaController ?: return false
+        if (tracks.isEmpty() || player.mediaItemCount != tracks.size || player.playbackState == Player.STATE_IDLE) return false
+        val same = tracks.indices.all { i ->
+            val item = player.getMediaItemAt(i)
+            item.mediaId == tracks[i].id.toString() && item.mediaMetadata.title?.toString() == tracks[i].title
+        }
+        if (!same) return false
+        currentPlaylist = tracks
+        _shuffleEnabled.value = player.shuffleModeEnabled
+        _currentTrack.value = tracks.getOrNull(player.currentMediaItemIndex)
+        updateState()
+        return true
     }
 
     override fun play() {

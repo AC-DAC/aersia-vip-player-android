@@ -14,6 +14,7 @@ import com.mateusrodcosta.apps.vidyamusic.domain.repository.PreferencesRepositor
 import com.mateusrodcosta.apps.vidyamusic.domain.usecases.GetAvailablePlaylistsUseCase
 import com.mateusrodcosta.apps.vidyamusic.domain.usecases.LoadOmniPlaylistUseCase
 import com.mateusrodcosta.apps.vidyamusic.domain.usecases.LoadPlaylistUseCase
+import com.mateusrodcosta.apps.vidyamusic.domain.usecases.PreparePlaybackUseCase
 import com.mateusrodcosta.apps.vidyamusic.features.playlist.PlaylistViewModel
 import com.mateusrodcosta.apps.vidyamusic.features.settings.SettingsViewModel
 import io.ktor.client.HttpClient
@@ -54,11 +55,18 @@ val appModule = module {
     factory { LoadPlaylistUseCase(configRepository = get(), playlistRepository = get()) }
     factory { LoadOmniPlaylistUseCase(configRepository = get(), playlistRepository = get()) }
     factory { GetAvailablePlaylistsUseCase(configRepository = get()) }
+    factory {
+        PreparePlaybackUseCase(
+            getAvailablePlaylists = get(),
+            loadPlaylist = get(),
+            loadOmniPlaylist = get(),
+            preferences = get()
+        )
+    }
 
     viewModel {
         PlaylistViewModel(
-            loadPlaylistUseCase = get(),
-            loadOmniPlaylistUseCase = get(),
+            preparePlaybackUseCase = get(),
             getAvailablePlaylistsUseCase = get(),
             audioController = get(),
             preferencesRepository = get()

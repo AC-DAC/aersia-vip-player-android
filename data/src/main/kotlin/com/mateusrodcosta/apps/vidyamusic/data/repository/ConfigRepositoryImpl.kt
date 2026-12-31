@@ -34,7 +34,8 @@ class ConfigRepositoryImpl(
                         isComposite = dto.type == "omni",
                         constituentIds = dto.constituents,
                         isSource = dto.isSource,
-                        sourcePath = dto.extras?.sourcePath
+                        sourcePath = dto.extras?.sourcePath,
+                        hasIntro = dto.hasIntro
                     )
                 }
                 val configFileEntity = ConfigFileEntity(

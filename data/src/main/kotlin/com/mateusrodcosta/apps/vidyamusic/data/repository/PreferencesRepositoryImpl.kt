@@ -12,6 +12,7 @@ import kotlinx.coroutines.flow.first
 import androidx.datastore.preferences.preferencesDataStore
 import com.mateusrodcosta.apps.vidyamusic.core.enums.ThemeMode
 import com.mateusrodcosta.apps.vidyamusic.domain.repository.PreferencesRepository
+import com.mateusrodcosta.apps.vidyamusic.domain.usecases.LastTrack
 import kotlinx.coroutines.flow.Flow
 import kotlinx.coroutines.flow.map
 
@@ -26,6 +27,7 @@ class PreferencesRepositoryImpl(private val context: Context) : PreferencesRepos
     private val SHUFFLE_ENABLED_KEY = booleanPreferencesKey("shuffle_enabled")
 
     private fun trackIndexKey(playlistId: String) = intPreferencesKey("track_index_$playlistId")
+    private fun trackUrlKey(playlistId: String) = stringPreferencesKey("track_url_$playlistId")
     private fun playbackPositionKey(playlistId: String) = longPreferencesKey("playback_position_$playlistId")
 
 
@@ -70,18 +72,18 @@ class PreferencesRepositoryImpl(private val context: Context) : PreferencesRepos
         }
     }
 
-    override suspend fun getLastTrackIndex(playlistId: String): Int =
-        context.dataStore.data.map { it[trackIndexKey(playlistId)] ?: 0 }.first()
-
-    override suspend fun setLastTrackIndex(playlistId: String, index: Int) {
-        context.dataStore.edit { it[trackIndexKey(playlistId)] = index }
-    }
+    override suspend fun getLastTrack(playlistId: String): LastTrack =
+        context.dataStore.data.map { LastTrack(it[trackIndexKey(playlistId)] ?: 0, it[trackUrlKey(playlistId)]) }.first()
 
     override suspend fun getLastPlaybackPositionMs(playlistId: String): Long =
         context.dataStore.data.map { it[playbackPositionKey(playlistId)] ?: 0L }.first()
 
-    override suspend fun setLastPlaybackPositionMs(playlistId: String, positionMs: Long) {
-        context.dataStore.edit { it[playbackPositionKey(playlistId)] = positionMs }
+    override suspend fun setLastPlayed(playlistId: String, track: LastTrack, positionMs: Long) {
+        context.dataStore.edit {
+            it[trackIndexKey(playlistId)] = track.index
+            track.url?.let { url -> it[trackUrlKey(playlistId)] = url } ?: it.remove(trackUrlKey(playlistId))
+            it[playbackPositionKey(playlistId)] = positionMs
+        }
     }
 
     override val bluetoothAutoLaunch: Flow<Boolean> = context.dataStore.data.map { preferences ->
