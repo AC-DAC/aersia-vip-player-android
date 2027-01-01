@@ -1,6 +1,0 @@
-<?xml version="1.0" encoding="utf-8"?>
-<resources>
-    <string name="audio_controller_lost_connection">Conexão perdida. A música foi interrompida.</string>
-    <string name="playback_track_skipped">Faixa indisponível. Pulada.</string>
-    <string name="playback_stopped_unavailable">Várias faixas seguidas estão indisponíveis. A música parou.</string>
-</resources>
