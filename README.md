@@ -79,6 +79,8 @@ The following features were added on top of the original VidyaMusic codebase:
 - Background audio playback via Media3 foreground service
 - Lock screen and notification media controls
 - Steering wheel / headphone media button support (next, previous, play/pause)
+- TalkBack: says what's playing, and the seek bar's position as a time
+- Back closes the expanded player first
 - Per-playlist position memory with shuffle-aware resume
 - Bluetooth auto-launch notification (optional, toggle in Settings → Playback — requires BLUETOOTH_CONNECT permission on Android 12+); notification tap opens app with player expanded
 - Material 3 UI with dynamic colour and dark/light theme support
