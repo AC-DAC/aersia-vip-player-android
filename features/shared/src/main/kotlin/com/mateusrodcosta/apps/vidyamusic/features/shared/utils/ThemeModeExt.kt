@@ -15,19 +15,16 @@ val ThemeMode.uiInfo: ThemeUiInfo
     get() = when (this) {
         ThemeMode.SYSTEM -> ThemeUiInfo(
             text = stringResource(R.string.theme_mode_system),
-            icon = Icons.Default.BrightnessAuto,
-            label = stringResource(R.string.theme_mode_system_short)
+            icon = Icons.Default.BrightnessAuto
         )
 
         ThemeMode.LIGHT -> ThemeUiInfo(
             text = stringResource(R.string.theme_mode_light),
-            icon = Icons.Default.LightMode,
-            label = stringResource(R.string.theme_mode_light_short)
+            icon = Icons.Default.LightMode
         )
 
         ThemeMode.DARK -> ThemeUiInfo(
             text = stringResource(R.string.theme_mode_dark),
-            icon = Icons.Default.DarkMode,
-            label = stringResource(R.string.theme_mode_dark_short)
+            icon = Icons.Default.DarkMode
         )
     }

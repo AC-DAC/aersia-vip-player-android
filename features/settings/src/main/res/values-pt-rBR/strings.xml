@@ -7,9 +7,14 @@
     <string name="settings_appearance_dynamic_colors_title">Cores Dinâmicas</string>
     <string name="settings_appearance_dynamic_colors_subtitle">Usar cores do papel de parede (Material You)</string>
 
-    <string name="settings_playback_section_header">Reproduçao</string>
+    <string name="settings_playback_section_header">Reprodução</string>
     <string name="settings_playback_skip_intro_title">Pular introduções das listas de reprodução</string>
     <string name="settings_playback_skip_intro_subtitle">Remover introdução das listas de reprodução</string>
+    <string name="settings_playback_shuffle_title">Ordem aleatória</string>
+    <string name="settings_playback_shuffle_subtitle">Reproduzir as faixas em ordem aleatória</string>
+    <string name="settings_playback_bluetooth_autolaunch_title">Início automático por Bluetooth</string>
+    <string name="settings_playback_bluetooth_autolaunch_subtitle">Mostrar uma notificação para começar a tocar quando um dispositivo Bluetooth se conectar com o telefone desbloqueado</string>
+    <string name="settings_playback_bluetooth_permission_denied">A permissão de Bluetooth é necessária para o início automático</string>
 
     <string name="settings_about_section_header">Sobre</string>
     <string name="settings_about_about_title">Sobre</string>
@@ -21,9 +26,4 @@
     <string name="about_licenses_section_header">Licenças</string>
 
     <string name="settings_theme_selector_header">Tema</string>
-
-    <string name="description_icon_theme">Tema</string>
-    <string name="description_icon_dynamic_colors">Cores Dinâmicas</string>
-    <string name="description_icon_skip_intro">Pular Introdução</string>
-    <string name="description_icon_about">Sobre</string>
 </resources>

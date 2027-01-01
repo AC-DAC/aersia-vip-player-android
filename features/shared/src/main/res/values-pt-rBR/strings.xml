@@ -10,10 +10,6 @@
     <string name="theme_mode_light">Tema Claro</string>
     <string name="theme_mode_dark">Tema Escuro</string>
 
-    <string name="theme_mode_system_short">Sistema</string>
-    <string name="theme_mode_light_short">Claro</string>
-    <string name="theme_mode_dark_short">Escuro</string>
-
     <string name="description_logo_vidya_music">Logo do Vidya Music</string>
 
     <string name="description_icon_back">Voltar</string>

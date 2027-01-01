@@ -15,7 +15,6 @@
 
     <string name="description_icon_collapse_player">Encolher reprodutor</string>
     <string name="description_icon_switch_playlist">Trocar lista de reprodução</string>
-    <string name="description_icon_playlist">Lista de reprodução</string>
     <string name="description_image_cover_art">Capa do álbum</string>
 
     <string name="description_icon_play">Reproduzir</string>
@@ -23,4 +22,7 @@
     <string name="description_icon_pause">Pausar</string>
     <string name="description_icon_skip_previous">Anterior</string>
     <string name="description_icon_skip_next">Próximo</string>
+    <string name="description_track_playing">Tocando</string>
+    <string name="description_seek_bar">Posição na faixa</string>
+    <string name="description_seek_position">%1$s de %2$s</string>
 </resources>

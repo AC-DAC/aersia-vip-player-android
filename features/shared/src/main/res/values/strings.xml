@@ -12,10 +12,6 @@
     <string name="theme_mode_light">Light Theme</string>
     <string name="theme_mode_dark">Dark Theme</string>
 
-    <string name="theme_mode_system_short">System</string>
-    <string name="theme_mode_light_short">Light</string>
-    <string name="theme_mode_dark_short">Dark</string>
-
     <string name="description_logo_vidya_music">Aersia VIPVGM Player Logo</string>
 
     <string name="description_icon_back">Back</string>

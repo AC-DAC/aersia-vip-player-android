@@ -4,6 +4,5 @@ import androidx.compose.ui.graphics.vector.ImageVector
 
 data class ThemeUiInfo(
     val text: String,
-    val icon: ImageVector,
-    val label: String
+    val icon: ImageVector
 )
