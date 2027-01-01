@@ -9,7 +9,8 @@ import com.mateusrodcosta.apps.vidyamusic.domain.entity.TrackEntity
 class TrackMapper(
     private val packageName: String
 ) {
-    fun mapToMediaItem(track: TrackEntity): MediaItem {
+    /** [index] counts from the full playlist, its intro included. */
+    fun mapToMediaItem(track: TrackEntity, playlistId: String, index: Int): MediaItem {
         val artworkUri = "android.resource://$packageName/drawable/cover_art".toUri()
 
         return MediaItem.Builder()
@@ -21,13 +22,23 @@ class TrackMapper(
                     .setArtist(track.game)
                     .setComposer(track.comp)
                     .setArtworkUri(artworkUri)
-                    .setExtras(track.fallbackUrl?.let { bundleOf(EXTRA_FALLBACK_URL to it) })
+                    .setExtras(
+                        bundleOf(
+                            EXTRA_PLAYLIST_ID to playlistId,
+                            EXTRA_INDEX to index,
+                            EXTRA_URL to track.url,
+                            EXTRA_FALLBACK_URL to track.fallbackUrl,
+                        )
+                    )
                     .build()
             )
             .build()
     }
 
     companion object {
+        const val EXTRA_PLAYLIST_ID = "playlist_id"
+        const val EXTRA_INDEX = "index"
+        const val EXTRA_URL = "url"
         const val EXTRA_FALLBACK_URL = "fallback_url"
     }
 }

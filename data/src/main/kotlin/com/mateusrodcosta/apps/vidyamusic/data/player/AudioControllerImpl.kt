@@ -151,14 +151,16 @@ class AudioControllerImpl(
         progressJob = null
     }
 
-    override fun startPlaylist(tracks: List<TrackEntity>, startIndex: Int?, startPositionMs: Long) {
+    override fun startPlaylist(
+        playlistId: String, tracks: List<TrackEntity>, offset: Int, startIndex: Int?, startPositionMs: Long
+    ) {
         if (mediaController == null) {
-            pendingStart = { startPlaylist(tracks, startIndex, startPositionMs) }
+            pendingStart = { startPlaylist(playlistId, tracks, offset, startIndex, startPositionMs) }
             return
         }
         currentPlaylist = tracks
 
-        val mediaItems = tracks.map { trackMapper.mapToMediaItem(it) }
+        val mediaItems = tracks.mapIndexed { i, track -> trackMapper.mapToMediaItem(track, playlistId, i + offset) }
 
         mediaController?.apply {
             val shuffle = _shuffleEnabled.value
@@ -213,13 +215,6 @@ class AudioControllerImpl(
 
     override fun seekTo(positionMs: Long) {
         mediaController?.seekTo(positionMs)
-    }
-
-    override fun currentPlaybackSnapshot(): Pair<Int, Long>? {
-        val controller = mediaController ?: return null
-        val index = controller.currentMediaItemIndex
-        val position = controller.currentPosition.coerceAtLeast(0L)
-        return Pair(index, position)
     }
 
     override fun setShuffleEnabled(enabled: Boolean) {
