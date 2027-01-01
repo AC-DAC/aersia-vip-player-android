@@ -13,7 +13,7 @@
     <string name="settings_playback_shuffle_title">Ordem aleatória</string>
     <string name="settings_playback_shuffle_subtitle">Reproduzir as faixas em ordem aleatória</string>
     <string name="settings_playback_bluetooth_autolaunch_title">Início automático por Bluetooth</string>
-    <string name="settings_playback_bluetooth_autolaunch_subtitle">Mostrar uma notificação para começar a tocar quando um dispositivo Bluetooth se conectar com o telefone desbloqueado</string>
+    <string name="settings_playback_bluetooth_autolaunch_subtitle">Com o telefone desbloqueado, mostrar uma notificação para começar a tocar quando um dispositivo Bluetooth se conectar</string>
     <string name="settings_playback_bluetooth_permission_denied">A permissão de Bluetooth é necessária para o início automático</string>
 
     <string name="settings_about_section_header">Sobre</string>

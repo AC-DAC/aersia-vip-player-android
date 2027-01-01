@@ -46,7 +46,7 @@ import androidx.compose.ui.graphics.ColorFilter
 import androidx.compose.ui.layout.ContentScale
 import androidx.compose.ui.res.painterResource
 import androidx.compose.ui.res.stringResource
-import androidx.compose.ui.semantics.contentDescription
+import androidx.compose.ui.semantics.clearAndSetSemantics
 import androidx.compose.ui.semantics.semantics
 import androidx.compose.ui.semantics.stateDescription
 import androidx.compose.ui.text.font.FontWeight
@@ -77,7 +77,9 @@ fun FullScreenPlayerHeader(
         }
 
         Column(
-            modifier = Modifier.weight(1f),
+            modifier = Modifier
+                .weight(1f)
+                .semantics(mergeDescendants = true) {}, // one stop: "Playing from VIP"
             horizontalAlignment = Alignment.CenterHorizontally
         ) {
             Text(
@@ -114,7 +116,7 @@ fun FullScreenPlayerCoverArt(
     ) {
         Image(
             painterResource(id = RShared.drawable.ic_launcher_monochrome),
-            contentDescription = stringResource(RPlaylist.string.description_image_cover_art),
+            contentDescription = null, // the same picture for every track
             contentScale = ContentScale.Crop,
             colorFilter = ColorFilter.tint(MaterialTheme.colorScheme.onPrimaryContainer),
             modifier = Modifier.fillMaxSize(),
@@ -208,7 +210,6 @@ fun FullScreenPlayerSeekBar(
             }
         }
 
-        val seekName = stringResource(RPlaylist.string.description_seek_bar)
         val seekTime = stringResource(
             RPlaylist.string.description_seek_position,
             formatDuration(displayPosition), formatDuration(durationMs)
@@ -227,10 +228,8 @@ fun FullScreenPlayerSeekBar(
             },
             modifier = Modifier
                 .fillMaxWidth()
-                .semantics {
-                    contentDescription = seekName
-                    stateDescription = seekTime // the time, where TalkBack would say a percentage
-                },
+                // The time, where TalkBack would say a percentage. A contentDescription here becomes a stop of its own.
+                .semantics { stateDescription = seekTime },
             thumb = {
                 Box(
                     modifier = Modifier
@@ -277,7 +276,8 @@ fun FullScreenPlayerSeekBar(
         Row(
             modifier = Modifier
                 .fillMaxWidth()
-                .padding(horizontal = 8.dp),
+                .padding(horizontal = 8.dp)
+                .clearAndSetSemantics {}, // the bar has just said both times
             horizontalArrangement = Arrangement.SpaceBetween
         ) {
             Text(
