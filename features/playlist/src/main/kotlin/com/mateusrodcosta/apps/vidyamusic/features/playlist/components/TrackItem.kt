@@ -9,6 +9,8 @@ import androidx.compose.runtime.Composable
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.res.stringResource
+import androidx.compose.ui.semantics.semantics
+import androidx.compose.ui.semantics.stateDescription
 import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.text.style.TextOverflow
 import com.mateusrodcosta.apps.vidyamusic.domain.entity.TrackEntity
@@ -21,8 +23,12 @@ fun TrackItem(
     onClick: () -> Unit,
     modifier: Modifier = Modifier,
 ) {
+    val playing = stringResource(RPlaylist.string.description_track_playing)
     ListItem(
-        modifier = modifier.clickable(onClick = onClick),
+        // Not selectable(): TalkBack would say "not checked" on every other track
+        modifier = modifier
+            .clickable(onClick = onClick)
+            .semantics { if (isPlaying) stateDescription = playing },
         headlineContent = {
             Text(
                 text = track.title,

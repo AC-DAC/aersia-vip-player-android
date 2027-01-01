@@ -141,7 +141,7 @@ fun SettingsScreen(
                     leadingContent = {
                         Icon(
                             Icons.Default.Palette,
-                            contentDescription = stringResource(RSettings.string.description_icon_theme)
+                            contentDescription = null
                         )
                     },
                     colors = listItemColors,
@@ -158,7 +158,7 @@ fun SettingsScreen(
                         leadingContent = {
                             Icon(
                                 Icons.Default.FormatColorFill,
-                                contentDescription = stringResource(RSettings.string.description_icon_dynamic_colors)
+                                contentDescription = null
                             )
                         },
                         trailingContent = {
@@ -187,7 +187,7 @@ fun SettingsScreen(
                     leadingContent = {
                         Icon(
                             Icons.Default.Shuffle,
-                            contentDescription = stringResource(RSettings.string.description_icon_shuffle)
+                            contentDescription = null
                         )
                     },
                     trailingContent = {
@@ -214,7 +214,7 @@ fun SettingsScreen(
                     leadingContent = {
                         Icon(
                             Icons.Default.SkipNext,
-                            contentDescription = stringResource(RSettings.string.description_icon_skip_intro)
+                            contentDescription = null
                         )
                     },
                     trailingContent = {
@@ -241,7 +241,7 @@ fun SettingsScreen(
                     leadingContent = {
                         Icon(
                             Icons.Default.Bluetooth,
-                            contentDescription = stringResource(RSettings.string.description_icon_bluetooth_autolaunch)
+                            contentDescription = null
                         )
                     },
                     trailingContent = {
@@ -283,7 +283,7 @@ fun SettingsScreen(
                     leadingContent = {
                         Icon(
                             Icons.AutoMirrored.Filled.HelpOutline,
-                            contentDescription = stringResource(RSettings.string.description_icon_about)
+                            contentDescription = null
                         )
                     },
                     colors = listItemColors,

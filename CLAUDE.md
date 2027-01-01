@@ -16,13 +16,13 @@ This file is current state and standing rules only; features and the fork's chan
 |---|---|---|
 | Modules `app/ core/ data/ domain/ features/` | Kotlin, Compose (Material 3), Media3, Koin, DataStore | Upstream's Clean Architecture layout; package names stay upstream's |
 | Playlists | `app/src/main/assets/config.json` | The source of truth for ids, URLs and formats (JSON, or XML/XSPF for WAP). Omni is a composite of the others |
-| CI (`.github/workflows/ci.yml`) | Every PR and push to `main` | `./gradlew assembleDebug testDebugUnitTest` |
+| CI (`.github/workflows/ci.yml`) | Every PR and push to `main` | `./gradlew assembleDebug testDebugUnitTest lintDebug` |
 | Release (`android-release.yml`) | `v*` tag | Builds a debug APK and attaches it to the GitHub Release |
 | Updates | Renovate, weekly | Minor/patch merge themselves once CI passes; majors wait |
 
 ## Done means
 
-- `./gradlew assembleDebug testDebugUnitTest` passes locally or in CI.
+- `./gradlew assembleDebug testDebugUnitTest lintDebug` passes locally or in CI.
 - A playback, persistence or UI change has been installed on a real phone and played, including
   with the screen off: unit tests don't cover Media3 or the foreground service.
 - `README.md` matches the change (playlists, settings, CI).

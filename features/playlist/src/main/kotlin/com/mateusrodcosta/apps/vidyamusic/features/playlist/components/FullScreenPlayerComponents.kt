@@ -46,6 +46,9 @@ import androidx.compose.ui.graphics.ColorFilter
 import androidx.compose.ui.layout.ContentScale
 import androidx.compose.ui.res.painterResource
 import androidx.compose.ui.res.stringResource
+import androidx.compose.ui.semantics.contentDescription
+import androidx.compose.ui.semantics.semantics
+import androidx.compose.ui.semantics.stateDescription
 import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.text.style.TextOverflow
 import androidx.compose.ui.unit.dp
@@ -205,6 +208,12 @@ fun FullScreenPlayerSeekBar(
             }
         }
 
+        val seekName = stringResource(RPlaylist.string.description_seek_bar)
+        val seekTime = stringResource(
+            RPlaylist.string.description_seek_position,
+            formatDuration(displayPosition), formatDuration(durationMs)
+        )
+
         @OptIn(ExperimentalMaterial3Api::class)
         Slider(
             state = seekState,
@@ -216,7 +225,12 @@ fun FullScreenPlayerSeekBar(
                 dragPosition?.let { onSeek(it) }
                 dragPosition = null
             },
-            modifier = Modifier.fillMaxWidth(),
+            modifier = Modifier
+                .fillMaxWidth()
+                .semantics {
+                    contentDescription = seekName
+                    stateDescription = seekTime // the time, where TalkBack would say a percentage
+                },
             thumb = {
                 Box(
                     modifier = Modifier

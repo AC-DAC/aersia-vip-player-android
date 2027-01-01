@@ -76,7 +76,7 @@ private fun ThemeOption(
             )
         },
         leadingContent = {
-            Icon(info.icon, contentDescription = info.label)
+            Icon(info.icon, contentDescription = null)
         },
         colors = ListItemDefaults.colors(
             containerColor = Color.Transparent,

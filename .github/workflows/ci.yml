@@ -1,7 +1,8 @@
-# CI: builds the debug APK and runs the unit tests on every pull request (above all
-# Renovate's) and push to main, so a dependency that needs a newer SDK or Gradle fails
-# here rather than at release time. Uses the runner's preinstalled Android SDK, as the
-# release workflow does; AGP downloads a missing compile platform itself.
+# CI: builds the debug APK, runs the unit tests and Android lint (missing translations and the
+# like) on every pull request (above all Renovate's) and push to main, so a dependency that
+# needs a newer SDK or Gradle fails here rather than at release time. Uses the runner's
+# preinstalled Android SDK, as the release workflow does; AGP downloads a missing compile
+# platform itself.
 name: CI
 
 on:
@@ -30,5 +31,5 @@ jobs:
           java-version: '17'
           distribution: 'temurin'
           cache: gradle
-      - name: Build and unit tests
-        run: ./gradlew assembleDebug testDebugUnitTest
+      - name: Build, unit tests and Android lint
+        run: ./gradlew assembleDebug testDebugUnitTest lintDebug

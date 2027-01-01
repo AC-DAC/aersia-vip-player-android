@@ -101,7 +101,7 @@ fun PlaylistSelectorItem(
         leadingContent = {
             Icon(
                 imageVector = Icons.Default.MusicNote,
-                contentDescription = stringResource(RPlaylist.string.description_icon_playlist)
+                contentDescription = null
             )
         },
         colors = ListItemDefaults.colors(
