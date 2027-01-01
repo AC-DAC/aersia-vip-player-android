@@ -18,18 +18,22 @@ import com.google.common.collect.ImmutableList
 import com.google.common.util.concurrent.Futures
 import com.google.common.util.concurrent.ListenableFuture
 import com.google.common.util.concurrent.SettableFuture
+import com.mateusrodcosta.apps.vidyamusic.domain.repository.PreferencesRepository
 import com.mateusrodcosta.apps.vidyamusic.domain.usecases.PreparePlaybackUseCase
 import kotlinx.coroutines.CoroutineScope
 import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.SupervisorJob
 import kotlinx.coroutines.cancel
 import kotlinx.coroutines.launch
+import kotlinx.coroutines.runBlocking
 import org.koin.android.ext.android.inject
 
 class PlaybackService : MediaLibraryService() {
     private var mediaSession: MediaLibrarySession? = null
     private val preparePlayback: PreparePlaybackUseCase by inject()
     private val trackMapper: TrackMapper by inject()
+    private val preferences: PreferencesRepository by inject()
+    private var placeKeeper: PlaceKeeper? = null
     private val scope = CoroutineScope(Dispatchers.Main + SupervisorJob())
 
     override fun onCreate() {
@@ -48,6 +52,7 @@ class PlaybackService : MediaLibraryService() {
                 playWhenReady = true
                 repeatMode = Player.REPEAT_MODE_ALL
             }
+        placeKeeper = PlaceKeeper(player, preferences, scope).also(player::addListener)
         player.addListener(UnplayableTrackHandler(player) {
             Toast.makeText(applicationContext, it, Toast.LENGTH_LONG).show()
         })
@@ -79,7 +84,8 @@ class PlaybackService : MediaLibraryService() {
                         require(plan.tracks.isNotEmpty()) { "The playlist is empty" }
                         mediaSession.player.shuffleModeEnabled = plan.shuffle
                         MediaSession.MediaItemsWithStartPosition(
-                            plan.tracks.map(trackMapper::mapToMediaItem), plan.startIndex, plan.startPositionMs
+                            plan.tracks.mapIndexed { i, track -> trackMapper.mapToMediaItem(track, plan.playlist.id, i + plan.offset) },
+                            plan.startIndex, plan.startPositionMs
                         )
                     }.onSuccess(answer::set).onFailure(answer::setException)
                 }
@@ -126,6 +132,7 @@ class PlaybackService : MediaLibraryService() {
     }
 
     override fun onDestroy() {
+        runBlocking { placeKeeper?.save() }
         scope.cancel()
         mediaSession?.player?.release()
         mediaSession?.release()

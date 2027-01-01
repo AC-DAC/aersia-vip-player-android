@@ -35,7 +35,7 @@ The following features were added on top of the original VidyaMusic codebase:
 - Omni playlist — concurrent fetch of the other five playlists, merged and sorted alphabetically; selected by default on first launch
 
 **Persistence:**
-- Per-playlist position memory — each playlist independently remembers its last track, and an app restart carries on from the same point in it. Switching playlists starts that track from the beginning, as the web player does; in shuffle mode a random track starts instead The track is found again by its address, so a playlist update doesn't move your place
+- Per-playlist position memory — each playlist independently remembers its last track, and an app restart carries on from the same point in it. Switching playlists starts that track from the beginning, as the web player does; in shuffle mode a random track starts instead. The track is found again by its address, so a playlist update doesn't move your place. The player service saves it, so it's kept while Android has the app's screen closed
 - Position and track index are saved atomically (read together directly from the media controller) to prevent mismatches when a track transitions at the moment the app backgrounds
 - Shuffle state persists across sessions and playlist switches
 - All state restored on app restart

@@ -56,5 +56,4 @@ dependencies {
     implementation(project(":core"))
     implementation(project(":domain"))
     implementation(project(":features:shared"))
-    implementation(libs.androidx.lifecycle.process)
 }
