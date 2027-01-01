@@ -15,7 +15,6 @@
 
     <string name="description_icon_collapse_player">Collapse player</string>
     <string name="description_icon_switch_playlist">Switch Playlist</string>
-    <string name="description_image_cover_art">Cover art</string>
 
     <string name="description_icon_play">Play</string>
     <string name="description_open_player">Open the player</string>
@@ -23,6 +22,5 @@
     <string name="description_icon_skip_previous">Previous</string>
     <string name="description_icon_skip_next">Next</string>
     <string name="description_track_playing">Playing</string>
-    <string name="description_seek_bar">Seek</string>
-    <string name="description_seek_position">%1$s of %2$s</string>
+    <string name="description_seek_position">Position %1$s of %2$s</string>
 </resources>
